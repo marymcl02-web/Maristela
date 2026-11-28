@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão Definitivo - Maristela Maciel Advogados</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #c5a059;
+            --bg-dark: #121212;
+            --bg-card: #1e1e1e;
+            --text-main: #FFFFFF;
+            --text-muted: #B0B0B0;
+            --accent: #00acc1;
+            --danger: #cf6679;
+            --success: #03dac6;
+            --warning: #f57c00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 280px;
+            background-color: var(--primary);
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid var(--secondary);
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .brand h1 {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(0,0,0,0.2);
+            color: var(--secondary);
+            border-left-color: var(--secondary);
+        }
+
+        /* Main Content Area */
+        main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background-color: #0d0d0d;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .tab-content {
+            padding: 40px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Dashboard Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .card h3 {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        /* Tables & Forms */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background-color: rgba(255,255,255,0.05);
+            color: var(--secondary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: rgba(255,255,255,0.03);
+        }
+
+        .form-section {
+            background-color: var(--bg-card);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        button {
+            background-color: var(--secondary);
+            color: var(--primary);
+            padding: 14px 28px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s, transform 0.1s;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-urgent { background-color: var(--danger); color: white; }
+        .status-warning { background-color: var(--warning); color: white; }
+        .status-ok { background-color: var(--success); color: black; }
+
+        .action-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .action-link:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">
+            <h1>Maristela Maciel</h1>
+            <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 5px;">Advogados Associados</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchTab('dashboard')">Visão Geral</li>
+            <li class="nav-item" onclick="switchTab('processos')">Processos & Prazos</li>
+            <li class="nav-item" onclick="switchTab('financeiro')">Financeiro</li>
+            <li class="nav-item" onclick="switchTab('rh')">RH & Dep. Pessoal</li>
+            <li class="nav-item" onclick="switchTab('contratos')">Contratos & Clientes</li>
+            <li class="nav-item" onclick="switchTab('documentos')">Documentos Societários</li>
+        </ul>
+    </aside>
+
+    <main>
+        <header>
+            <h2>Painel de Gestão Integrada</h2>
+            <div class="user-profile">
+                <span>Dra. Maristela</span>
+                <div class="avatar">MM</div>
+            </div>
+        </header>
+
+        <!-- TAB 1: DASHBOARD -->
+        <div id="dashboard" class="tab-content active">
+            <h2>Indicadores Estratégicos</h2>
+            <hr style="border: 0; height: 1px; background: var(--secondary); margin: 20px 0 30px 0;">
+            <div class="metrics-grid">
+                <div class="card">
+                    <h3>Prazos Críticos (<= 2 dias)</h3>
+                    <div class="value" style="color: var(--danger);" id="metricaUrgente">3</div>
+                </div>
+                <div class="card">
+                    <h3>Processos Ativos</h3>
+                    <div class="value" id="metricaProcessos">42</div>
+                </div>
+                <div class="card">
+                    <h3>Receitas Previstas (Mês)</h3>
+                    <div class="value" style="color: var(--success);" id="metricaReceitas">R$ 55.800,00</div>
+                </div>
+                <div class="card">
+                    <h3>Equipe Ativa</h3>
+                    <div class="value">6 Colaboradores</div>
+                </div>
+            </div>
+
+            <h3>Agenda Fatal Imediata</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nº Processo</th>
+                        <th>Cliente</th>
+                        <th>Ação</th>
+                        <th>Data Fatal</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaDashboardBody">
+                    <tr>
+                        <td>0854612-44.2023.8.24.0023</td>
+                        <td>Condomínio Solar da Serra</td>
+                        <td>Contestação</td>
+                        <td>28/11/2026</td>
+                        <td><span class="status-badge status-urgent">Urgente</span></td>
+                    </tr>
+                    <tr>
+                        <td>5012355-10.2024.8.24.0005</td>
+                        <td>Roberto Mendes</td>
+                        <td>Réplica</td>
+                        <td>30/11/2026</td>
+                        <td><span class="status-badge status-warning">Atenção</span></td>
+                    </tr>
+                    <tr>
+                        <td>0012984-72.2025.8.24.0090</td>
+                        <td>Condomínio Edifício luminosity</td>
+                        <td>Recurso Inominado</td>
+                        <td>03/12/2026</td>
+                        <td><span class="status-badge status-ok">No prazo</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAB 2: PROCESSOS & PRAZOS -->
+        <div id="processos" class="tab-content">
+            <h2>Gestão de Processos e Prazos</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Registro de intimações oriundas do Sistema Push e controle de agenda fatal.</p>
+            
+            <div class="form-section">
+                <h3 style="color: var(--secondary); margin-bottom: 20px;">Lançamento de Novo Prazo (Aviso Push)</h3>
+                <form id="prazoForm" onsubmit="adicionarPrazo(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Número do Processo (CNJ)</label>
+                            <input type="text" id="numProcesso" placeholder="0000000-00.2024.8.00.0000" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nome do Cliente</label>
+                            <input type="text" id="nomeCliente" placeholder="Ex: Condomínio X ou João Silva" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo de Intimação / Ação</label>
+                            <input type="text" id="tipoAcao" placeholder="Ex: Sentença, Despacho, Contestação" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Data da Publicação/Ciência</label>
+                            <input type="date" id="dataPublicacao" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Dias de Prazo</label>
+                            <input type="number" id="qtdDias" placeholder="Ex: 15" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Link do Tribunal (Opcional)</label>
+                            <input type="url" id="linkTribunal" placeholder="https://consultapje.tjsc.jus.br...">
+                        </div>
+                    </div>
+                    <button type="submit">Calcular Data Fatal e Registrar</button>
+                </form>
+            </div>
+
+            <h3>Lista de Prazos Monitorados</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Processo</th>
+                        <th>Cliente</th>
+                        <th>Ação</th>
+                        <th>Data Publicação</th>
+                        <th>Data Fatal</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaPrazosBody">
+                    <!-- Dinâmico -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAB 3: FINANCEIRO -->
+        <div id="financeiro" class="tab-content">
+            <h2>Controle Financeiro</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Gestão de honorários, receitas recorrentes e despesas operacionais.</p>
+            
+            <div class="metrics-grid">
+                <div class="card" style="border-left: 4px solid var(--success);">
+                    <h3>Receitas do Mês (Entradas)</h3>
+                    <div class="value" style="color: var(--success);" id="totalReceitas">R$ 55.800,00</div>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--danger);">
+                    <h3>Despesas Operacionais</h3>
+                    <div class="value" style="color: var(--danger);" id="totalDespesas">R$ 13.500,00</div>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--accent);">
+                    <h3>Saldo Líquido Previsto</h3>
+                    <div class="value" style="color: var(--accent);" id="saldoLiquido">R$ 42.300,00</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 style="color: var(--secondary); margin-bottom: 20px;">Nova Movimentação Financeira</h3>
+                <form id="financaForm" onsubmit="adicionarFinanca(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Descrição / Referência</label>
+                            <input type="text" id="descFinanca" placeholder="Ex: Honorários - Condomínio Iracema Bion" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="tipoFinanca" onchange="toggleRecorrencia()">
+                                <option value="Receita">Receita (Honorários / Mensalidade)</option>
+                                <option value="Despesa">Despesa (Operacional / Repasse)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor (R$)</label>
+                            <input type="number" step="0.01" id="valorFinanca" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    <div class="form-grid" id="blocoRecorrencia" style="display: none; background: rgba(197, 160, 89, 0.1); padding: 15px; border-radius: 4px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="color: var(--secondary);">Configurar como Mensalidade Recorrente (Dia de Vencimento Fixo)</label>
+                            <input type="number" id="diaVencimento" min="1" max="31" placeholder="Dia do mês (Ex: 5)">
+                        </div>
+                    </div>
+                    <button type="submit">Registrar no Extrato</button>
+                </form>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>Extrato Financeiro Detalhado</h3>
+                <button onclick="abrirTabelaHonorarios()" style="background-color: transparent; border: 1px solid var(--secondary); color: var(--secondary); padding: 8px 16px; font-size: 0.9rem;">Consultar Tabela de Honorários</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Status</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaFinancasBody">
+                    <tr>
+                        <td>Honorários Contratuais - Condomínio Iracema Bion</td>
+                        <td><span style="color: var(--success); font-weight: bold;">Receita</span></td>
+                        <td>R$ 3.800,00</td>
+                        <td><span class="status-badge status-ok">Confirmado</span></td>
+                        <td><span style="color: #666;">Fixo Mensal</span></td>
+                    </tr>
+                    <tr>
+                        <td>Pro-labore / Retirada de Sócia (Dra. Maristela)</td>
+                        <td><span style="color: var(--danger); font-weight: bold;">Despesa</span></td>
+                        <td>R$ 10.000,00</td>
+                        <td><span class="status-badge status-ok">Pago</span></td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAB 4: RH & DEPARTAMENTO PESSOAL -->
+        <div id="rh" class="tab-content">
+            <h2>Gestão de RH e Departamento Pessoal</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Cadastro de equipe, estagiários, controle de férias, reembolsos e repasses.</p>
+
+            <div class="form-section">
+                <h3 style="color: var(--secondary); margin-bottom: 20px;">Cadastrar Colaborador / Ocorrência</h3>
+                <form id="rhForm" onsubmit="adicionarRh(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nome do Colaborador</label>
+                            <input type="text" id="nomeRh" placeholder="Ex: Dra. Beatriz Lima" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cargo / Função</label>
+                            <input type="text" id="cargoRh" placeholder="Ex: Advogada Associada" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Regime de Contratação</label>
+                            <select id="regimeRh">
+                                <option value="CLT">CLT</option>
+                                <option value="Associação Parceria">Associação / Parceria</option>
+                                <option value="Bolsa Estágio">Bolsa Estágio</option>
+                                <option value="Prestador de Serviço">Prestador de Serviço (PJ)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit">Adicionar à Equipe</button>
+                </form>
+            </div>
+
+            <h3>Colaboradores Ativos</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Cargo</th>
+                        <th>Regime</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Dra. Beatriz Lima</td>
+                        <td>Advogada Associada</td>
+                        <td>CLT</td>
+                        <td><span class="status-badge status-ok">Ativo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Carlos Eduardo</td>
+                        <td>Estagiário</td>
+                        <td>Bolsa Estágio</td>
+                        <td><span class="status-badge status-ok">Ativo</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mariana Costa</td>
+                        <td>Assistente Administrativo</td>
+                        <td>CLT</td>
+                        <td><span class="status-badge status-ok">Ativo</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAB 5: CONTRATOS & CLIENTES CORPORATIVOS -->
+        <div id="contratos" class="tab-content">
+            <h2>Contratos e Clientes Corporativos (B2B)</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Gestão do ciclo de vida de contratos de assessoria (Condomínios e Empresas). Armazenamento centralizado de termos e vigências.</p>
+
+            <div class="form-section">
+                <h3 style="color: var(--secondary); margin-bottom: 20px;">Cadastrar Novo Contrato de Assessoria</h3>
+                <form id="contratoForm" onsubmit="adicionarContrato(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nome do Condomínio / Empresa</label>
+                            <input type="text" id="nomeClienteContrato" placeholder="Ex: Condomínio Edifício Iracema Bion" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Síndico / Representante</label>
+                            <input type="text" id="representanteContrato" placeholder="Ex: Carlos Alberto (Síndico)" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Valor Mensal da Assessoria (R$)</label>
+                            <input type="number" step="0.01" id="valorMensalncontrato" placeholder="3800.00" required>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Data de Início da Vigência</label>
+                            <input type="date" id="dataInicioContrato" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Link / Caminho do Arquivo do Contrato (Drive)</label>
+                            <input type="url" id="linkArquivoContrato" placeholder="https://drive.google.com/file/d/..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Escopo Resumido</label>
+                            <input type="text" id="escopoContrato" placeholder="Ex: Consultoria jurídica integral e contencioso" required>
+                        </div>
+                    </div>
+                    <button type="submit">Salvar Contrato e Vincular ao Sistema</button>
+                </form>
+            </div>
+
+            <h3>Contratos Ativos Cadastrados</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente / Condomínio</th>
+                        <th>Representante</th>
+                        <th>Mensalidade</th>
+                        <th>Início Vigência</th>
+                        <th>Documento Anexo</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaContratosBody">
+                    <tr>
+                        <td><strong>Condomínio Edifício Iracema Bion</strong></td>
+                        <td>Roberto Sampaio (Síndico)</td>
+                        <td>R$ 3.800,00</td>
+                        <td>10/01/2025</td>
+                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo arquivo do contrato do Condomínio Iracema Bion hospedado no Drive.'); return false;">📄 Ver Contrato (Drive)</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Condomínio Solar da Serra</strong></td>
+                        <td>Ana Paula (Administradora)</td>
+                        <td>R$ 4.500,00</td>
+                        <td>01/03/2024</td>
+                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo arquivo do contrato do Condomínio Solar da Serra.'); return false;">📄 Ver Contrato (Drive)</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TAB 6: DOCUMENTOS SOCIETÁRIOS -->
+        <div id="documentos" class="tab-content">
+            <h2>Documentos Institucionais e Societários</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">Repositório seguro e exclusivo para os atos constitutivos e registros oficiais do escritório Maristela Maciel Advogados.</p>
+
+            <div class="form-section">
+                <h3 style="color: var(--secondary); margin-bottom: 20px;">Upload de Novo Documento Oficial</h3>
+                <form id="docForm" onsubmit="adicionarDoc(event)">
+                    <div class="form-grid">
+                        <div class="form-group">Nome do Documento</label>
+                            <input type="text" id="nomeDoc" placeholder="Ex: Contrato Social Consolidado 2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria</label>
+                            <select id="categoriaDoc">
+                                <option value="Contrato Social">Contrato Social / Alterações</option>
+                                <option value="Cartão CNPJ">Cartão CNPJ</option>
+                                <option value="Alvará / Licenças">Alvará de Funcionamento</option>
+                                <option value="Certidões">Certidões Negativas</option>
+                                <option value="Registro OAB">Registro de Sociedade OAB</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Link de Acesso (Drive / Nuvem)</label>
+                            <input type="url" id="linkDoc" placeholder="https://drive.google.com/open?id=..." required>
+                        </div>
+                    </div>
+                    <button type="submit">Arquivar Documento</button>
+                </form>
+            </div>
+
+            <h3>Repositório de Documentos do Escritório</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Categoria</th>
+                        <th>Data de Cadastro</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaDocsBody">
+                    <tr>
+                        <td><strong>Contrato Social Consolidado</strong></td>
+                        <td>Contrato Social</td>
+                        <td>15/01/2025</td>
+                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo Contrato Social do escritório.'); return false;">🔒 Visualizar Documento</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cartão CNPJ Atualizado</strong></td>
+                        <td>Cartão CNPJ</td>
+                        <td>10/01/2025</td>
+                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo Cartão CNPJ.'); return false;">🔒 Visualizar Documento</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Certidão de Regularidade Fiscal OAB/SC</strong></td>
+                        <td>Certidões</td>
+                        <td>02/02/2026</td>
+                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo Certidão OAB.'); return false;">🔒 Visualizar Documento</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <script>
+        // Variáveis globais para cálculo de métricas
+        let totalReceitasMensais = 55800.00;
+        let totalDespesasMensais = 13500.00;
+        let qtdProcessosAtivos = 42;
+        let qtdPrazosCriticos = 3;
+
+        // Função de navegação entre abas
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            
+            // Ativa o botão do menu correspondente
+            event.currentTarget.classList.add('active');
+        }
+
+        // Toggle para campo de recorrência no financeiro
+        function toggleRecorrencia() {
+            const tipo = document.getElementById('tipoFinanca').value;
+            const bloco = document.getElementById('blocoRecorrencia');
+            if (tipo === 'Receita') {
+                bloco.style.display = 'grid';
+            } else {
+                bloco.style.display = 'none';
+            }
+        }
+
+        // Atalho para pular para a tabela de honorários
+        function abrirTabelaHonorarios() {
+            switchTab('financeiro');
+            window.location.hash = 'extratoFinanceiro';
+            alert('Consultando Tabela de Honorários: Os valores de referência para condomínios e consultoria estão cadastrados no sistema para consulta rápida.');
+        }
+
+        // Lógica de cálculo de prazo (Aviso Push)
+        function adicionarPrazo(event) {
+            event.preventDefault();
+            
+            const num = document.getElementById('numProcesso').value;
+            const cliente = document.getElementById('nomeCliente').value;
+            const acao = document.getElementById('tipoAcao').value;
+            const dataPubStr = document.getElementById('dataPublicacao').value;
+            const dias = parseInt(document.getElementById('qtdDias').value);
+            const link = document.getElementById('linkTribunal').value;
+
+            // Converte data e soma os dias
+            const dataPub = new Date(dataPubStr + 'T00:00:00');
+            const dataFatal = new Date(dataPub);
+            dataFatal.setDate(dataFatal.getDate() + dias);
+
+            // Formata data para exibição (dd/mm/aaaa)
+            const dataFatalFormatada = dataFatal.toLocaleDateString('pt-BR');
+            const dataPubFormatada = dataPub.toLocaleDateString('pt-BR');
+
+            // Verifica urgência
+            const hoje = new Date();
+            const diffTime = dataFatal - hoje;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            let statusBadge = '<span class="status-badge status-ok">No prazo</span>';
+            if (diffDays <= 2 && diffDays >= 0) {
+                statusBadge = '<span class="status-badge status-urgent">Urgente</span>';
+                qtdPrazosCriticos++;
+            } else if (diffDays > 2 && diffDays <= 5) {
+                statusBadge = '<span class="status-badge status-warning">Atenção</span>';
+            }
+
+            const linkMarkup = link ? `<br><a href="${link}" target="_blank" class="action-link" style="font-size: 0.8rem;">🔗 Acessar Tribunal</a>` : '';
+
+            const tabelaBody = document.getElementById('tabelaPrazosBody');
+            const novaLinha = `
+                <tr>
+                    <td><strong>${num}</strong>${linkMarkup}</td>
+                    <td>${cliente}</td>
+                    <td>${acao}</td>
+                    <td>${dataPubFormatada}</td>
+                    <td><strong>${dataFatalFormatada}</strong></td>
+                    <td>${statusBadge}</td>
+                    <td><button onclick="marcarProtocolado(this)" style="padding: 6px 12px; font-size: 0.8rem; background-color: var(--secondary); border:none; color: var(--primary); font-weight:bold; cursor:pointer;">Protocolar</button></td>
+                </tr>
+            `;
+
+            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+
+            // Adiciona também na agenda fatal do dashboard se for urgente/atenção
+            if (diffDays <= 5) {
+                const tabelaDash = document.getElementById('tabelaDashboardBody');
+                const linhaDash = `
+                    <tr>
+                        <td>${num}</td>
+                        <td>${cliente}</td>
+                        <td>${acao}</td>
+                        <td>${dataFatalFormatada}</td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+                tabelaDash.insertAdjacentHTML('beforeend', linhaDash);
+            }
+
+            qtdProcessosAtivos++;
+            atualizarMetricas();
+            document.getElementById('prazoForm').reset();
+            alert('Prazo calculado com sucesso a partir do aviso Push!');
+        }
+
+        function marcarProtocolado(btn) {
+            const linha = btn.closest('tr');
+            linha.style.opacity = '0.5';
+            btn.innerText = 'Protocolado';
+            btn.disabled = true;
+            btn.style.backgroundColor = '#444';
+            btn.style.color = '#aaa';
+            qtdPrazosCriticos = Math.max(0, qtdPrazosCriticos - 1);
+            atualizarMetricas();
+        }
+
+        function atualizarMetricas() {
+            document.getElementById('metricaUrgente').innerText = qtdPrazosCriticos;
+            document.getElementById('metricaProcessos').innerText = qtdProcessosAtivos;
+            document.getElementById('totalReceitas').innerText = totalReceitasMensais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('totalDespesas').innerText = totalDespesasMensais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const saldo = totalReceitasMensais - totalDespesasMensais;
+            document.getElementById('saldoLiquido').innerText = saldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('metricaReceitas').innerText = totalReceitasMensais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Lógica de lançamento financeiro
+        function adicionarFinanca(event) {
+            event.preventDefault();
+            const desc = document.getElementById('descFinanca').value;
+            const tipo = document.getElementById('tipoFinanca').value;
+            const valor = parseFloat(document.getElementById('valorFinanca').value);
+            const diaVenc = document.getElementById('diaVencimento').value;
+
+            const corTipo = tipo === 'Receita' ? 'var(--success)' : 'var(--danger)';
+            const badgeStatus = '<span class="status-badge status-ok">Confirmado</span>';
+            const infoRecorrencia = (tipo === 'Receita' && diaVenc) ? `<span style="color: var(--secondary); font-size: 0.8rem;"><br>🔄 Recorrente (Dia ${diaVenc})</span>` : '';
+
+            const tabelaBody = document.getElementById('tabelaFinancasBody');
+            const novaLinha = `
+                <tr>
+                    <td>${desc}${infoRecorrencia}</td>
+                    <td><span style="color: ${corTipo}; font-weight: bold;">${tipo}</span></td>
+                    <td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td>${badgeStatus}</td>
+                    <td>${(tipo === 'Receita' && diaVenc) ? 'Fixo Mensal' : '-'}</td>
+                </tr>
+            `;
+
+            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+
+            if (tipo === 'Receita') {
+                totalReceitasMensais += valor;
+            } else {
+                totalDespesasMensais += valor;
+            }
+
+            atualizarMetricas();
+            document.getElementById('financaForm').reset();
+            toggleRecorrencia();
+            alert('Movimentação financeira registrada com sucesso!');
+        }
+
+        // Lógica de RH
+        function adicionarRh(event) {
+            event.preventDefault();
+            const nome = document.getElementById('nomeRh').value;
+            const cargo = document.getElementById('cargoRh').value;
+            const regime = document.getElementById('regimeRh').value;
+
+            const tabelaBody = document.querySelector('#rh table tbody');
+            const novaLinha = `
+                <tr>
+                    <td><strong>${nome}</strong></td>
+                    <td>${cargo}</td>
+                    <td>${regime}</td>
+                    <td><span class="status-badge status-ok">Ativo</span></td>
+                </tr>
+            `;
+
+            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+            document.getElementById('rhForm').reset();
+            alert('Colaborador cadastrado com sucesso no Departamento Pessoal!');
+        }
+
+        // Lógica de Contratos (B2B)
+        function adicionarContrato(event) {
+            event.preventDefault();
+            const cliente = document.getElementById('nomeClienteContrato').value;
+            const rep = document.getElementById('representanteContrato').value;
+            const valor = parseFloat(document.getElementById('valorMensalncontrato').value);
+            const dataInicio = document.getElementById('dataInicioContrato').value;
+            const linkDrive = document.getElementById('linkArquivoContrato').value;
+
+            const dataInicioFormatada = new Date(dataInicio + 'T00:00:00').toLocaleDateString('pt-BR');
+
+            const tabelaBody = document.getElementById('tabelaContratosBody');
+            const novaLinha = `
+                <tr>
+                    <td><strong>${cliente}</strong></td>
+                    <td>${rep}</td>
+                    <td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td>${dataInicioFormatada}</td>
+                    <td><a href="${linkDrive}" target="_blank" class="action-link">📄 Ver Contrato (Drive)</a></td>
+                </tr>
+            `;
+
+            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+
+            // Adiciona automaticamente o valor como receita recorrente no financeiro
+            const descAuto = `Mensalidade Assessoria - ${cliente}`;
+            const tabelaFin = document.getElementById('tabelaFinancasBody');
+            const novaLinhaFin = `
+                <tr>
+                    <td>${descAuto}<span style="color: var(--secondary); font-size: 0.8rem;"><br>🔄 Contrato B2B Vinculado</span></td>
+                    <td><span style="color: var(--success); font-weight: bold;">Receita</span></td>
+                    <td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td><span class="status-badge status-ok">Ativo</span></td>
+                    <td>Fixo Mensal</td>
+                </tr>
+            `;
+            tabelaFin.insertAdjacentHTML('beforeend', novaLinhaFin);
+
+            totalReceitasMensais += valor;
+            atualizarMetricas();
+
+            document.getElementById('contratoForm').reset();
+            alert('Contrato cadastrado com sucesso, arquivo vinculado e mensalidade integrada ao financeiro!');
+        }
+
+        // Lógica de Documentos Societários
+        function adicionarDoc(event) {
+            event.preventDefault();
+            const nomeDoc = document.getElementById('nomeDoc').value;
+            const catDoc = document.getElementById('categoriaDoc').value;
+            const linkDoc = document.getElementById('linkDoc').value;
+            const hoje = new Date().toLocaleDateString('pt-BR');
+
+            const tabelaBody = document.getElementById('tabelaDocsBody');
+            const novaLinha = `
+                <tr>
+                    <td><strong>${nomeDoc}</strong></td>
+                    <td>${catDoc}</td>
+                    <td>${hoje}</td>
+                    <td><a href="${linkDoc}" target="_blank" class="action-link">🔒 Visualizar Documento</a></td>
+                </tr>
+            `;
+
+            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+            document.getElementById('docForm').reset();
+            alert('Documento Societário arquivado com segurança!');
+        }
+    </script>
+</body>
+</html>
