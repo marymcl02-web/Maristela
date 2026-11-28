@@ -60,6 +60,7 @@
             list-style: none;
             padding: 20px 0;
             overflow-y: auto;
+            flex-grow: 1;
         }
 
         .nav-item {
@@ -76,6 +77,29 @@
             background-color: rgba(0,0,0,0.2);
             color: var(--secondary);
             border-left-color: var(--secondary);
+        }
+
+        .sidebar-footer {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .btn-reset {
+            background-color: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn-reset:hover {
+            background-color: var(--danger);
+            color: white;
         }
 
         /* Main Content Area */
@@ -262,7 +286,6 @@
         .action-link:hover {
             text-decoration: underline;
         }
-
     </style>
 </head>
 <body>
@@ -273,13 +296,17 @@
             <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 5px;">Advogados Associados</p>
         </div>
         <ul class="nav-menu">
-            <li class="nav-item active" onclick="switchTab('dashboard')">Visão Geral</li>
-            <li class="nav-item" onclick="switchTab('processos')">Processos & Prazos</li>
-            <li class="nav-item" onclick="switchTab('financeiro')">Financeiro</li>
-            <li class="nav-item" onclick="switchTab('rh')">RH & Dep. Pessoal</li>
-            <li class="nav-item" onclick="switchTab('contratos')">Contratos & Clientes</li>
-            <li class="nav-item" onclick="switchTab('documentos')">Documentos Societários</li>
+            <li class="nav-item active" onclick="switchTab('dashboard', this)">Visão Geral</li>
+            <li class="nav-item" onclick="switchTab('processos', this)">Processos & Prazos</li>
+            <li class="nav-item" onclick="switchTab('financeiro', this)">Financeiro</li>
+            <li class="nav-item" onclick="switchTab('rh', this)">RH & Dep. Pessoal</li>
+            <li class="nav-item" onclick="switchTab('contratos', this)">Contratos & Clientes</li>
+            <li class="nav-item" onclick="switchTab('documentos', this)">Documentos Societários</li>
         </ul>
+        <div class="sidebar-footer">
+            <span>🔒 Dados salvos localmente neste navegador</span>
+            <button class="btn-reset" onclick="resetarSistema()">Limpar Dados Salvos</button>
+        </div>
     </aside>
 
     <main>
@@ -298,23 +325,23 @@
             <div class="metrics-grid">
                 <div class="card">
                     <h3>Prazos Críticos (<= 2 dias)</h3>
-                    <div class="value" style="color: var(--danger);" id="metricaUrgente">3</div>
+                    <div class="value" style="color: var(--danger);" id="metricaUrgente">0</div>
                 </div>
                 <div class="card">
                     <h3>Processos Ativos</h3>
-                    <div class="value" id="metricaProcessos">42</div>
+                    <div class="value" id="metricaProcessos">0</div>
                 </div>
                 <div class="card">
                     <h3>Receitas Previstas (Mês)</h3>
-                    <div class="value" style="color: var(--success);" id="metricaReceitas">R$ 55.800,00</div>
+                    <div class="value" style="color: var(--success);" id="metricaReceitas">R$ 0,00</div>
                 </div>
                 <div class="card">
                     <h3>Equipe Ativa</h3>
-                    <div class="value">6 Colaboradores</div>
+                    <div class="value" id="metricaEquipe">0 Colaboradores</div>
                 </div>
             </div>
 
-            <h3>Agenda Fatal Imediata</h3>
+            <h3>Agenda Fatal Imediata (Próximos 5 dias)</h3>
             <table>
                 <thead>
                     <tr>
@@ -326,27 +353,7 @@
                     </tr>
                 </thead>
                 <tbody id="tabelaDashboardBody">
-                    <tr>
-                        <td>0854612-44.2023.8.24.0023</td>
-                        <td>Condomínio Solar da Serra</td>
-                        <td>Contestação</td>
-                        <td>28/11/2026</td>
-                        <td><span class="status-badge status-urgent">Urgente</span></td>
-                    </tr>
-                    <tr>
-                        <td>5012355-10.2024.8.24.0005</td>
-                        <td>Roberto Mendes</td>
-                        <td>Réplica</td>
-                        <td>30/11/2026</td>
-                        <td><span class="status-badge status-warning">Atenção</span></td>
-                    </tr>
-                    <tr>
-                        <td>0012984-72.2025.8.24.0090</td>
-                        <td>Condomínio Edifício luminosity</td>
-                        <td>Recurso Inominado</td>
-                        <td>03/12/2026</td>
-                        <td><span class="status-badge status-ok">No prazo</span></td>
-                    </tr>
+                    <!-- Preenchido via JavaScript -->
                 </tbody>
             </table>
         </div>
@@ -362,7 +369,7 @@
                     <div class="form-grid">
                         <div class="form-group">
                             <label>Número do Processo (CNJ)</label>
-                            <input type="text" id="numProcesso" placeholder="0000000-00.2024.8.00.0000" required>
+                            <input type="text" id="numProcesso" placeholder="0000000-00.2026.8.24.0000" required>
                         </div>
                         <div class="form-group">
                             <label>Nome do Cliente</label>
@@ -387,7 +394,7 @@
                             <input type="url" id="linkTribunal" placeholder="https://consultapje.tjsc.jus.br...">
                         </div>
                     </div>
-                    <button type="submit">Calcular Data Fatal e Registrar</button>
+                    <button type="submit">Calcular Data Fatal e Salvar</button>
                 </form>
             </div>
 
@@ -418,15 +425,15 @@
             <div class="metrics-grid">
                 <div class="card" style="border-left: 4px solid var(--success);">
                     <h3>Receitas do Mês (Entradas)</h3>
-                    <div class="value" style="color: var(--success);" id="totalReceitas">R$ 55.800,00</div>
+                    <div class="value" style="color: var(--success);" id="totalReceitas">R$ 0,00</div>
                 </div>
                 <div class="card" style="border-left: 4px solid var(--danger);">
                     <h3>Despesas Operacionais</h3>
-                    <div class="value" style="color: var(--danger);" id="totalDespesas">R$ 13.500,00</div>
+                    <div class="value" style="color: var(--danger);" id="totalDespesas">R$ 0,00</div>
                 </div>
                 <div class="card" style="border-left: 4px solid var(--accent);">
                     <h3>Saldo Líquido Previsto</h3>
-                    <div class="value" style="color: var(--accent);" id="saldoLiquido">R$ 42.300,00</div>
+                    <div class="value" style="color: var(--accent);" id="saldoLiquido">R$ 0,00</div>
                 </div>
             </div>
 
@@ -450,9 +457,9 @@
                             <input type="number" step="0.01" id="valorFinanca" placeholder="0.00" required>
                         </div>
                     </div>
-                    <div class="form-grid" id="blocoRecorrencia" style="display: none; background: rgba(197, 160, 89, 0.1); padding: 15px; border-radius: 4px;">
+                    <div class="form-grid" id="blocoRecorrencia" style="display: grid; background: rgba(197, 160, 89, 0.1); padding: 15px; border-radius: 4px;">
                         <div class="form-group" style="margin-bottom: 0;">
-                            <label style="color: var(--secondary);">Configurar como Mensalidade Recorrente (Dia de Vencimento Fixo)</label>
+                            <label style="color: var(--secondary);">Configurar como Mensalidade Recorrente (Dia de Vencimento Fixo - Opcional)</label>
                             <input type="number" id="diaVencimento" min="1" max="31" placeholder="Dia do mês (Ex: 5)">
                         </div>
                     </div>
@@ -471,24 +478,11 @@
                         <th>Tipo</th>
                         <th>Valor</th>
                         <th>Status</th>
-                        <th>Ação</th>
+                        <th>Recorrência</th>
                     </tr>
                 </thead>
                 <tbody id="tabelaFinancasBody">
-                    <tr>
-                        <td>Honorários Contratuais - Condomínio Iracema Bion</td>
-                        <td><span style="color: var(--success); font-weight: bold;">Receita</span></td>
-                        <td>R$ 3.800,00</td>
-                        <td><span class="status-badge status-ok">Confirmado</span></td>
-                        <td><span style="color: #666;">Fixo Mensal</span></td>
-                    </tr>
-                    <tr>
-                        <td>Pro-labore / Retirada de Sócia (Dra. Maristela)</td>
-                        <td><span style="color: var(--danger); font-weight: bold;">Despesa</span></td>
-                        <td>R$ 10.000,00</td>
-                        <td><span class="status-badge status-ok">Pago</span></td>
-                        <td>-</td>
-                    </tr>
+                    <!-- Dinâmico -->
                 </tbody>
             </table>
         </div>
@@ -534,25 +528,8 @@
                         <th>Status</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>Dra. Beatriz Lima</td>
-                        <td>Advogada Associada</td>
-                        <td>CLT</td>
-                        <td><span class="status-badge status-ok">Ativo</span></td>
-                    </tr>
-                    <tr>
-                        <td>Carlos Eduardo</td>
-                        <td>Estagiário</td>
-                        <td>Bolsa Estágio</td>
-                        <td><span class="status-badge status-ok">Ativo</span></td>
-                    </tr>
-                    <tr>
-                        <td>Mariana Costa</td>
-                        <td>Assistente Administrativo</td>
-                        <td>CLT</td>
-                        <td><span class="status-badge status-ok">Ativo</span></td>
-                    </tr>
+                <tbody id="tabelaRhBody">
+                    <!-- Dinâmico -->
                 </tbody>
             </table>
         </div>
@@ -609,20 +586,7 @@
                     </tr>
                 </thead>
                 <tbody id="tabelaContratosBody">
-                    <tr>
-                        <td><strong>Condomínio Edifício Iracema Bion</strong></td>
-                        <td>Roberto Sampaio (Síndico)</td>
-                        <td>R$ 3.800,00</td>
-                        <td>10/01/2025</td>
-                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo arquivo do contrato do Condomínio Iracema Bion hospedado no Drive.'); return false;">📄 Ver Contrato (Drive)</a></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Condomínio Solar da Serra</strong></td>
-                        <td>Ana Paula (Administradora)</td>
-                        <td>R$ 4.500,00</td>
-                        <td>01/03/2024</td>
-                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo arquivo do contrato do Condomínio Solar da Serra.'); return false;">📄 Ver Contrato (Drive)</a></td>
-                    </tr>
+                    <!-- Dinâmico -->
                 </tbody>
             </table>
         </div>
@@ -636,7 +600,8 @@
                 <h3 style="color: var(--secondary); margin-bottom: 20px;">Upload de Novo Documento Oficial</h3>
                 <form id="docForm" onsubmit="adicionarDoc(event)">
                     <div class="form-grid">
-                        <div class="form-group">Nome do Documento</label>
+                        <div class="form-group">
+                            <label>Nome do Documento</label>
                             <input type="text" id="nomeDoc" placeholder="Ex: Contrato Social Consolidado 2026" required>
                         </div>
                         <div class="form-group">
@@ -669,24 +634,7 @@
                     </tr>
                 </thead>
                 <tbody id="tabelaDocsBody">
-                    <tr>
-                        <td><strong>Contrato Social Consolidado</strong></td>
-                        <td>Contrato Social</td>
-                        <td>15/01/2025</td>
-                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo Contrato Social do escritório.'); return false;">🔒 Visualizar Documento</a></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Cartão CNPJ Atualizado</strong></td>
-                        <td>Cartão CNPJ</td>
-                        <td>10/01/2025</td>
-                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo Cartão CNPJ.'); return false;">🔒 Visualizar Documento</a></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Certidão de Regularidade Fiscal OAB/SC</strong></td>
-                        <td>Certidões</td>
-                        <td>02/02/2026</td>
-                        <td><a href="#" class="action-link" onclick="alert('Simulação: Abrindo Certidão OAB.'); return false;">🔒 Visualizar Documento</a></td>
-                    </tr>
+                    <!-- Dinâmico -->
                 </tbody>
             </table>
         </div>
@@ -694,46 +642,99 @@
     </main>
 
     <script>
-        // Variáveis globais para cálculo de métricas
-        let totalReceitasMensais = 55800.00;
-        let totalDespesasMensais = 13500.00;
-        let qtdProcessosAtivos = 42;
-        let qtdPrazosCriticos = 3;
+        // Chaves de Armazenamento Local (localStorage)
+        const STORAGE_KEYS = {
+            PROCESSOS: 'mm_adv_processos_v1',
+            FINANCAS: 'mm_adv_financas_v1',
+            RH: 'mm_adv_rh_v1',
+            CONTRATOS: 'mm_adv_contratos_v1',
+            DOCS: 'mm_adv_docs_v1'
+        };
 
-        // Função de navegação entre abas
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.remove('active');
-            });
+        // Dados Iniciais Padrão (caso seja o primeiro acesso)
+        const dadosIniciais = {
+            processos: [
+                {
+                    id: 1,
+                    num: '0854612-44.2023.8.24.0023',
+                    cliente: 'Condomínio Solar da Serra',
+                    acao: 'Contestação',
+                    dataPub: '2026-11-13',
+                    dataFatal: '2026-11-28',
+                    link: '',
+                    protocolado: false
+                }
+            ],
+            financas: [
+                { desc: 'Honorários Contratuais - Condomínio Iracema Bion', tipo: 'Receita', valor: 3800.00, diaVenc: '5' },
+                { desc: 'Pro-labore / Retirada de Sócia (Dra. Maristela)', tipo: 'Despesa', valor: 10000.00, diaVenc: '' }
+            ],
+            rh: [
+                { nome: 'Dra. Maristela Maciel', cargo: 'Sócia Titular', regime: 'Associação Parceria' }
+            ],
+            contratos: [
+                { cliente: 'Condomínio Edifício Iracema Bion', rep: 'Roberto Sampaio (Síndico)', valor: 3800.00, dataInicio: '2026-01-10', link: '#' }
+            ],
+            docs: [
+                { nome: 'Certidão de Regularidade Fiscal OAB/SC', cat: 'Certidões', data: '02/02/2026', link: '#' }
+            ]
+        };
 
-            document.getElementById(tabId).classList.add('active');
-            
-            // Ativa o botão do menu correspondente
-            event.currentTarget.classList.add('active');
+        // Estado da Aplicação carregado do navegador
+        let estado = {
+            processos: JSON.parse(localStorage.getItem(STORAGE_KEYS.PROCESSOS)) || dadosIniciais.processos,
+            financas: JSON.parse(localStorage.getItem(STORAGE_KEYS.FINANCAS)) || dadosIniciais.financas,
+            rh: JSON.parse(localStorage.getItem(STORAGE_KEYS.RH)) || dadosIniciais.rh,
+            contratos: JSON.parse(localStorage.getItem(STORAGE_KEYS.CONTRATOS)) || dadosIniciais.contratos,
+            docs: JSON.parse(localStorage.getItem(STORAGE_KEYS.DOCS)) || dadosIniciais.docs
+        };
+
+        // Salvar tudo no navegador
+        function salvarDados() {
+            localStorage.setItem(STORAGE_KEYS.PROCESSOS, JSON.stringify(estado.processos));
+            localStorage.setItem(STORAGE_KEYS.FINANCAS, JSON.stringify(estado.financas));
+            localStorage.setItem(STORAGE_KEYS.RH, JSON.stringify(estado.rh));
+            localStorage.setItem(STORAGE_KEYS.CONTRATOS, JSON.stringify(estado.contratos));
+            localStorage.setItem(STORAGE_KEYS.DOCS, JSON.stringify(estado.docs));
+            renderizarTudo();
         }
 
-        // Toggle para campo de recorrência no financeiro
-        function toggleRecorrencia() {
-            const tipo = document.getElementById('tipoFinanca').value;
-            const bloco = document.getElementById('blocoRecorrencia');
-            if (tipo === 'Receita') {
-                bloco.style.display = 'grid';
-            } else {
-                bloco.style.display = 'none';
+        // Resetar para o padrão caso necessário
+        function resetarSistema() {
+            if (confirm('Tem certeza que deseja apagar todos os dados cadastrados e voltar ao modelo inicial?')) {
+                localStorage.clear();
+                location.reload();
             }
         }
 
-        // Atalho para pular para a tabela de honorários
-        function abrirTabelaHonorarios() {
-            switchTab('financeiro');
-            window.location.hash = 'extratoFinanceiro';
-            alert('Consultando Tabela de Honorários: Os valores de referência para condomínios e consultoria estão cadastrados no sistema para consulta rápida.');
+        // Função de navegação entre abas
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            if (element) element.classList.add('active');
         }
 
-        // Lógica de cálculo de prazo (Aviso Push)
+        function toggleRecorrencia() {
+            const tipo = document.getElementById('tipoFinanca').value;
+            const bloco = document.getElementById('blocoRecorrencia');
+            bloco.style.display = (tipo === 'Receita') ? 'grid' : 'none';
+        }
+
+        function abrirTabelaHonorarios() {
+            alert('Tabela de Honorários OAB/SC: Consulte os valores mínimos atualizados no portal da OAB Santa Catarina antes de fechar novos contratos.');
+        }
+
+        // Formatar Data YYYY-MM-DD para DD/MM/YYYY
+        function formatarDataBR(dataISO) {
+            if (!dataISO) return '-';
+            const partes = dataISO.split('-');
+            if (partes.length !== 3) return dataISO;
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        // 1. Adicionar Processo e Vincular Data Fatal
         function adicionarPrazo(event) {
             event.preventDefault();
             
@@ -744,88 +745,49 @@
             const dias = parseInt(document.getElementById('qtdDias').value);
             const link = document.getElementById('linkTribunal').value;
 
-            // Converte data e soma os dias
+            // Calcula data fatal
             const dataPub = new Date(dataPubStr + 'T00:00:00');
             const dataFatal = new Date(dataPub);
             dataFatal.setDate(dataFatal.getDate() + dias);
 
-            // Formata data para exibição (dd/mm/aaaa)
-            const dataFatalFormatada = dataFatal.toLocaleDateString('pt-BR');
-            const dataPubFormatada = dataPub.toLocaleDateString('pt-BR');
+            // Salva no formato YYYY-MM-DD para facilitar cálculos futuros
+            const ano = dataFatal.getFullYear();
+            const mes = String(dataFatal.getMonth() + 1).padStart(2, '0');
+            const dia = String(dataFatal.getDate()).padStart(2, '0');
+            const dataFatalISO = `${ano}-${mes}-${dia}`;
 
-            // Verifica urgência
-            const hoje = new Date();
-            const diffTime = dataFatal - hoje;
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            estado.processos.push({
+                id: Date.now(),
+                num,
+                cliente,
+                acao,
+                dataPub: dataPubStr,
+                dataFatal: dataFatalISO,
+                link,
+                protocolado: false
+            });
 
-            let statusBadge = '<span class="status-badge status-ok">No prazo</span>';
-            if (diffDays <= 2 && diffDays >= 0) {
-                statusBadge = '<span class="status-badge status-urgent">Urgente</span>';
-                qtdPrazosCriticos++;
-            } else if (diffDays > 2 && diffDays <= 5) {
-                statusBadge = '<span class="status-badge status-warning">Atenção</span>';
-            }
-
-            const linkMarkup = link ? `<br><a href="${link}" target="_blank" class="action-link" style="font-size: 0.8rem;">🔗 Acessar Tribunal</a>` : '';
-
-            const tabelaBody = document.getElementById('tabelaPrazosBody');
-            const novaLinha = `
-                <tr>
-                    <td><strong>${num}</strong>${linkMarkup}</td>
-                    <td>${cliente}</td>
-                    <td>${acao}</td>
-                    <td>${dataPubFormatada}</td>
-                    <td><strong>${dataFatalFormatada}</strong></td>
-                    <td>${statusBadge}</td>
-                    <td><button onclick="marcarProtocolado(this)" style="padding: 6px 12px; font-size: 0.8rem; background-color: var(--secondary); border:none; color: var(--primary); font-weight:bold; cursor:pointer;">Protocolar</button></td>
-                </tr>
-            `;
-
-            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
-
-            // Adiciona também na agenda fatal do dashboard se for urgente/atenção
-            if (diffDays <= 5) {
-                const tabelaDash = document.getElementById('tabelaDashboardBody');
-                const linhaDash = `
-                    <tr>
-                        <td>${num}</td>
-                        <td>${cliente}</td>
-                        <td>${acao}</td>
-                        <td>${dataFatalFormatada}</td>
-                        <td>${statusBadge}</td>
-                    </tr>
-                `;
-                tabelaDash.insertAdjacentHTML('beforeend', linhaDash);
-            }
-
-            qtdProcessosAtivos++;
-            atualizarMetricas();
+            salvarDados();
             document.getElementById('prazoForm').reset();
-            alert('Prazo calculado com sucesso a partir do aviso Push!');
+            alert(`Processo cadastrado! Data fatal vinculada para ${dia}/${mes}/${ano}.`);
         }
 
-        function marcarProtocolado(btn) {
-            const linha = btn.closest('tr');
-            linha.style.opacity = '0.5';
-            btn.innerText = 'Protocolado';
-            btn.disabled = true;
-            btn.style.backgroundColor = '#444';
-            btn.style.color = '#aaa';
-            qtdPrazosCriticos = Math.max(0, qtdPrazosCriticos - 1);
-            atualizarMetricas();
+        function marcarProtocolado(id) {
+            const proc = estado.processos.find(p => p.id === id);
+            if (proc) {
+                proc.protocolado = true;
+                salvarDados();
+            }
         }
 
-        function atualizarMetricas() {
-            document.getElementById('metricaUrgente').innerText = qtdPrazosCriticos;
-            document.getElementById('metricaProcessos').innerText = qtdProcessosAtivos;
-            document.getElementById('totalReceitas').innerText = totalReceitasMensais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('totalDespesas').innerText = totalDespesasMensais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            const saldo = totalReceitasMensais - totalDespesasMensais;
-            document.getElementById('saldoLiquido').innerText = saldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            document.getElementById('metricaReceitas').innerText = totalReceitasMensais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        function excluirProcesso(id) {
+            if (confirm('Deseja remover este processo da lista?')) {
+                estado.processos = estado.processos.filter(p => p.id !== id);
+                salvarDados();
+            }
         }
 
-        // Lógica de lançamento financeiro
+        // 2. Adicionar Finança
         function adicionarFinanca(event) {
             event.preventDefault();
             const desc = document.getElementById('descFinanca').value;
@@ -833,124 +795,226 @@
             const valor = parseFloat(document.getElementById('valorFinanca').value);
             const diaVenc = document.getElementById('diaVencimento').value;
 
-            const corTipo = tipo === 'Receita' ? 'var(--success)' : 'var(--danger)';
-            const badgeStatus = '<span class="status-badge status-ok">Confirmado</span>';
-            const infoRecorrencia = (tipo === 'Receita' && diaVenc) ? `<span style="color: var(--secondary); font-size: 0.8rem;"><br>🔄 Recorrente (Dia ${diaVenc})</span>` : '';
+            estado.financas.push({
+                desc,
+                tipo,
+                valor,
+                diaVenc: (tipo === 'Receita' && diaVenc) ? diaVenc : ''
+            });
 
-            const tabelaBody = document.getElementById('tabelaFinancasBody');
-            const novaLinha = `
-                <tr>
-                    <td>${desc}${infoRecorrencia}</td>
-                    <td><span style="color: ${corTipo}; font-weight: bold;">${tipo}</span></td>
-                    <td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td>${badgeStatus}</td>
-                    <td>${(tipo === 'Receita' && diaVenc) ? 'Fixo Mensal' : '-'}</td>
-                </tr>
-            `;
-
-            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
-
-            if (tipo === 'Receita') {
-                totalReceitasMensais += valor;
-            } else {
-                totalDespesasMensais += valor;
-            }
-
-            atualizarMetricas();
+            salvarDados();
             document.getElementById('financaForm').reset();
             toggleRecorrencia();
-            alert('Movimentação financeira registrada com sucesso!');
+            alert('Movimentação financeira salva!');
         }
 
-        // Lógica de RH
+        // 3. Adicionar RH
         function adicionarRh(event) {
             event.preventDefault();
-            const nome = document.getElementById('nomeRh').value;
-            const cargo = document.getElementById('cargoRh').value;
-            const regime = document.getElementById('regimeRh').value;
+            estado.rh.push({
+                nome: document.getElementById('nomeRh').value,
+                cargo: document.getElementById('cargoRh').value,
+                regime: document.getElementById('regimeRh').value
+            });
 
-            const tabelaBody = document.querySelector('#rh table tbody');
-            const novaLinha = `
-                <tr>
-                    <td><strong>${nome}</strong></td>
-                    <td>${cargo}</td>
-                    <td>${regime}</td>
-                    <td><span class="status-badge status-ok">Ativo</span></td>
-                </tr>
-            `;
-
-            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+            salvarDados();
             document.getElementById('rhForm').reset();
-            alert('Colaborador cadastrado com sucesso no Departamento Pessoal!');
+            alert('Colaborador salvo na equipe!');
         }
 
-        // Lógica de Contratos (B2B)
+        // 4. Adicionar Contrato
         function adicionarContrato(event) {
             event.preventDefault();
             const cliente = document.getElementById('nomeClienteContrato').value;
             const rep = document.getElementById('representanteContrato').value;
             const valor = parseFloat(document.getElementById('valorMensalncontrato').value);
             const dataInicio = document.getElementById('dataInicioContrato').value;
-            const linkDrive = document.getElementById('linkArquivoContrato').value;
+            const link = document.getElementById('linkArquivoContrato').value;
 
-            const dataInicioFormatada = new Date(dataInicio + 'T00:00:00').toLocaleDateString('pt-BR');
+            estado.contratos.push({ cliente, rep, valor, dataInicio, link });
 
-            const tabelaBody = document.getElementById('tabelaContratosBody');
-            const novaLinha = `
-                <tr>
-                    <td><strong>${cliente}</strong></td>
-                    <td>${rep}</td>
-                    <td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td>${dataInicioFormatada}</td>
-                    <td><a href="${linkDrive}" target="_blank" class="action-link">📄 Ver Contrato (Drive)</a></td>
-                </tr>
-            `;
+            // Vincula automaticamente ao financeiro
+            estado.financas.push({
+                desc: `Mensalidade Assessoria - ${cliente}`,
+                tipo: 'Receita',
+                valor: valor,
+                diaVenc: 'Contrato B2B'
+            });
 
-            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
-
-            // Adiciona automaticamente o valor como receita recorrente no financeiro
-            const descAuto = `Mensalidade Assessoria - ${cliente}`;
-            const tabelaFin = document.getElementById('tabelaFinancasBody');
-            const novaLinhaFin = `
-                <tr>
-                    <td>${descAuto}<span style="color: var(--secondary); font-size: 0.8rem;"><br>🔄 Contrato B2B Vinculado</span></td>
-                    <td><span style="color: var(--success); font-weight: bold;">Receita</span></td>
-                    <td>${valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
-                    <td><span class="status-badge status-ok">Ativo</span></td>
-                    <td>Fixo Mensal</td>
-                </tr>
-            `;
-            tabelaFin.insertAdjacentHTML('beforeend', novaLinhaFin);
-
-            totalReceitasMensais += valor;
-            atualizarMetricas();
-
+            salvarDados();
             document.getElementById('contratoForm').reset();
-            alert('Contrato cadastrado com sucesso, arquivo vinculado e mensalidade integrada ao financeiro!');
+            alert('Contrato salvo e vinculado ao financeiro!');
         }
 
-        // Lógica de Documentos Societários
+        // 5. Adicionar Documento
         function adicionarDoc(event) {
             event.preventDefault();
-            const nomeDoc = document.getElementById('nomeDoc').value;
-            const catDoc = document.getElementById('categoriaDoc').value;
-            const linkDoc = document.getElementById('linkDoc').value;
-            const hoje = new Date().toLocaleDateString('pt-BR');
+            estado.docs.push({
+                nome: document.getElementById('nomeDoc').value,
+                cat: document.getElementById('categoriaDoc').value,
+                data: new Date().toLocaleDateString('pt-BR'),
+                link: document.getElementById('linkDoc').value
+            });
 
-            const tabelaBody = document.getElementById('tabelaDocsBody');
-            const novaLinha = `
-                <tr>
-                    <td><strong>${nomeDoc}</strong></td>
-                    <td>${catDoc}</td>
-                    <td>${hoje}</td>
-                    <td><a href="${linkDoc}" target="_blank" class="action-link">🔒 Visualizar Documento</a></td>
-                </tr>
-            `;
-
-            tabelaBody.insertAdjacentHTML('beforeend', novaLinha);
+            salvarDados();
             document.getElementById('docForm').reset();
-            alert('Documento Societário arquivado com segurança!');
+            alert('Documento arquivado com sucesso!');
         }
+
+        // Renderizar todas as tabelas e indicadores na tela
+        function renderizarTudo() {
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            let prazosCriticosCount = 0;
+            let processosAtivosCount = 0;
+
+            const tabelaPrazosBody = document.getElementById('tabelaPrazosBody');
+            const tabelaDashboardBody = document.getElementById('tabelaDashboardBody');
+            tabelaPrazosBody.innerHTML = '';
+            tabelaDashboardBody.innerHTML = '';
+
+            // Ordena processos pela data fatal mais próxima
+            const processosOrdenados = [...estado.processos].sort((a, b) => new Date(a.dataFatal) - new Date(b.dataFatal));
+
+            processosOrdenados.forEach(proc => {
+                const dataFatalObj = new Date(proc.dataFatal + 'T00:00:00');
+                const diffTime = dataFatalObj - hoje;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                if (!proc.protocolado) {
+                    processosAtivosCount++;
+                    if (diffDays <= 2) prazosCriticosCount++;
+                }
+
+                let statusBadge = '<span class="status-badge status-ok">No prazo</span>';
+                if (proc.protocolado) {
+                    statusBadge = '<span class="status-badge" style="background:#444; color:#ccc;">Protocolado</span>';
+                } else if (diffDays < 0) {
+                    statusBadge = '<span class="status-badge status-urgent">Vencido</span>';
+                } else if (diffDays <= 2) {
+                    statusBadge = '<span class="status-badge status-urgent">Urgente</span>';
+                } else if (diffDays <= 5) {
+                    statusBadge = '<span class="status-badge status-warning">Atenção</span>';
+                }
+
+                const linkMarkup = proc.link ? `<br><a href="${proc.link}" target="_blank" class="action-link" style="font-size: 0.8rem;">🔗 Acessar Tribunal</a>` : '';
+                const estiloLinha = proc.protocolado ? 'style="opacity: 0.5;"' : '';
+                const btnAcao = proc.protocolado 
+                    ? `<button onclick="excluirProcesso(${proc.id})" style="padding: 6px 10px; font-size: 0.75rem; background-color: #333; color: #aaa;">Excluir</button>`
+                    : `<button onclick="marcarProtocolado(${proc.id})" style="padding: 6px 12px; font-size: 0.8rem;">Protocolar</button>`;
+
+                tabelaPrazosBody.innerHTML += `
+                    <tr ${estiloLinha}>
+                        <td><strong>${proc.num}</strong>${linkMarkup}</td>
+                        <td>${proc.cliente}</td>
+                        <td>${proc.acao}</td>
+                        <td>${formatarDataBR(proc.dataPub)}</td>
+                        <td><strong>${formatarDataBR(proc.dataFatal)}</strong></td>
+                        <td>${statusBadge}</td>
+                        <td>${btnAcao}</td>
+                    </tr>
+                `;
+
+                // Vincula automaticamente à Agenda Fatal da Visão Geral se não estiver protocolado e vencer em até 5 dias (ou estiver vencido)
+                if (!proc.protocolado && diffDays <= 5) {
+                    tabelaDashboardBody.innerHTML += `
+                        <tr>
+                            <td>${proc.num}</td>
+                            <td>${proc.cliente}</td>
+                            <td>${proc.acao}</td>
+                            <td><strong>${formatarDataBR(proc.dataFatal)}</strong></td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            if (tabelaDashboardBody.innerHTML === '') {
+                tabelaDashboardBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">Nenhum prazo fatal nos próximos 5 dias.</td></tr>';
+            }
+
+            // Renderizar Financeiro
+            let receitas = 0;
+            let despesas = 0;
+            const tabelaFinancasBody = document.getElementById('tabelaFinancasBody');
+            tabelaFinancasBody.innerHTML = '';
+
+            estado.financas.forEach(fin => {
+                if (fin.tipo === 'Receita') receitas += fin.valor;
+                else despesas += fin.valor;
+
+                const corTipo = fin.tipo === 'Receita' ? 'var(--success)' : 'var(--danger)';
+                const recTexto = fin.diaVenc ? (isNaN(fin.diaVenc) ? fin.diaVenc : `Todo dia ${fin.diaVenc}`) : '-';
+
+                tabelaFinancasBody.innerHTML += `
+                    <tr>
+                        <td>${fin.desc}</td>
+                        <td><span style="color: ${corTipo}; font-weight: bold;">${fin.tipo}</span></td>
+                        <td>${fin.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td><span class="status-badge status-ok">Confirmado</span></td>
+                        <td>${recTexto}</td>
+                    </tr>
+                `;
+            });
+
+            // Renderizar RH
+            const tabelaRhBody = document.getElementById('tabelaRhBody');
+            tabelaRhBody.innerHTML = '';
+            estado.rh.forEach(pessoa => {
+                tabelaRhBody.innerHTML += `
+                    <tr>
+                        <td><strong>${pessoa.nome}</strong></td>
+                        <td>${pessoa.cargo}</td>
+                        <td>${pessoa.regime}</td>
+                        <td><span class="status-badge status-ok">Ativo</span></td>
+                    </tr>
+                `;
+            });
+
+            // Renderizar Contratos
+            const tabelaContratosBody = document.getElementById('tabelaContratosBody');
+            tabelaContratosBody.innerHTML = '';
+            estado.contratos.forEach(c => {
+                tabelaContratosBody.innerHTML += `
+                    <tr>
+                        <td><strong>${c.cliente}</strong></td>
+                        <td>${c.rep}</td>
+                        <td>${c.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td>${formatarDataBR(c.dataInicio)}</td>
+                        <td><a href="${c.link}" target="_blank" class="action-link">📄 Ver Contrato (Drive)</a></td>
+                    </tr>
+                `;
+            });
+
+            // Renderizar Documentos
+            const tabelaDocsBody = document.getElementById('tabelaDocsBody');
+            tabelaDocsBody.innerHTML = '';
+            estado.docs.forEach(d => {
+                tabelaDocsBody.innerHTML += `
+                    <tr>
+                        <td><strong>${d.nome}</strong></td>
+                        <td>${d.cat}</td>
+                        <td>${d.data}</td>
+                        <td><a href="${d.link}" target="_blank" class="action-link">🔒 Visualizar Documento</a></td>
+                    </tr>
+                `;
+            });
+
+            // Atualizar Cards de Métricas
+            document.getElementById('metricaUrgente').innerText = prazosCriticosCount;
+            document.getElementById('metricaProcessos').innerText = processosAtivosCount;
+            document.getElementById('metricaEquipe').innerText = `${estado.rh.length} Colaborador(es)`;
+            
+            const saldo = receitas - despesas;
+            document.getElementById('metricaReceitas').innerText = receitas.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('totalReceitas').innerText = receitas.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('totalDespesas').innerText = despesas.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('saldoLiquido').innerText = saldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // Inicializa o sistema ao abrir a página
+        window.onload = renderizarTudo;
     </script>
 </body>
 </html>
